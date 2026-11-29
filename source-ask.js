@@ -5,18 +5,13 @@
    The answer is remembered in this browser (localStorage).
 
    RECORDING ANSWERS
-   This site has no analytics and no backend. Leave
-   SOURCE_ENDPOINT as "" and the question still works, but
-   nothing is sent anywhere.
+   This site has no analytics and no backend. Answers are
+   emailed through FormSubmit, the same free service the
+   review form uses. Visitors do not log in. Set
+   SOURCE_ENDPOINT back to "" to keep asking without sending.
 
-   To collect answers, set SOURCE_ENDPOINT to a form URL.
-   FormSubmit is free, visitors do not log in, and the
-   review form already uses it. Paste your address like this:
-
-     const SOURCE_ENDPOINT = "https://formsubmit.co/ajax/you@example.com";
-
-   The first time, FormSubmit emails you a confirmation
-   link. After you click it, each answer arrives as email
+   The first time, FormSubmit emails a confirmation link.
+   After that is clicked, each answer arrives as email
    with:
      source       Instagram, YouTube, Facebook,
                   Family or friend, Google, Other, or Skipped
@@ -25,11 +20,13 @@
      page         the page URL, including the section
      section      the section id, such as christmas-guide
 
-   A plain FormSubmit URL (without /ajax/) also works:
-     https://formsubmit.co/you@example.com
+   A plain FormSubmit URL (without /ajax/) also works.
+   The product link opens before this request is sent, and
+   the request is not awaited, so a failure or a slow
+   response never keeps the shopper waiting.
    ========================================================= */
 (function () {
-  const SOURCE_ENDPOINT = "";
+  const SOURCE_ENDPOINT = "https://formsubmit.co/ajax/nolangoldenchest@gmail.com";
   const STORAGE_KEY = "nolans-picks-where-found";
   const SOURCES = ["Instagram", "YouTube", "Facebook", "Family or friend", "Google", "Other"];
 
@@ -129,6 +126,7 @@
             mode: "no-cors",
             credentials: "omit"
           };
+      // Not awaited. A hung or failed request must not delay follow().
       fetch(endpoint, opts).catch(function () {});
     } catch (err) {}
   }
@@ -183,9 +181,9 @@
     const anchor = currentAnchor;
     popup.querySelectorAll("button").forEach(function (button) { button.disabled = true; });
     remember(answer);
-    record(answer, anchor);
     closePopup();
     follow(anchor);
+    record(answer, anchor);
     finishing = false;
   }
 
